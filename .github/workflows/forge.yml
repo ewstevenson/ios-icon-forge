@@ -1,0 +1,22 @@
+name: forge-assets-car
+on: [push, workflow_dispatch]
+jobs:
+  actool:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile asset catalog
+        run: |
+          mkdir -p out
+          xcrun actool --compile out \
+            --platform iphoneos \
+            --minimum-deployment-target 17.0 \
+            --app-icon AppIcon \
+            --output-partial-info-plist out/partial.plist \
+            AppIcon.xcassets
+          ls -la out/
+          /usr/libexec/PlistBuddy -c Print out/partial.plist || plutil -p out/partial.plist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assets-car
+          path: out/
